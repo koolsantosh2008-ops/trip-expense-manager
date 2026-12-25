@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#075e54" />
+  <title>Trip Expense Manager</title>
+  <style>
+    :root {
+      --green: #087b46;
+      --deep-green: #075e54;
+      --light-green: #edf7ef;
+      --border-green: #b9dfc5;
+      --blue: #174b7e;
+      --ink: #1f2937;
+      --muted: #68768a;
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: #dce5de;
+      color: var(--ink);
+      font-family: Inter, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0 auto;
+      overflow: hidden;
+      background:
+        radial-gradient(#ccd8cf 0.7px, transparent 0.7px),
+        radial-gradient(#ccd8cf 0.7px, #eef3ef 0.7px);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      box-shadow: 0 0 28px rgba(27, 67, 53, 0.16);
+    }
+    .header {
+      position: sticky;
+      z-index: 20;
+      top: 0;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      color: white;
+      background: #075e54;
+    }
+    .header-left, .header-right, .group-copy, .group-title { display: flex; align-items: center; }
+    .header-left { min-width: 0; gap: 8px; }
+    .back-btn, .menu-btn {
+      width: 44px;
+      height: 44px;
+      flex: 0 0 44px;
+      border: 0;
+      border-radius: 50%;
+      color: white;
+      background: transparent;
+      display: grid;
+      place-items: center;
+    }
+    .back-btn:hover, .menu-btn:hover { background: rgba(255,255,255,.12); }
+    .back-btn svg { width: 22px; height: 22px; }
+    .avatar {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,.8);
+      border-radius: 50%;
+      background: #9edaf7;
+    }
+    .avatar svg { width: 100%; height: 100%; }
+    .group-copy { gap: 7px; }
+    .group-title { gap: 6px; }
+    .group-title strong { max-width: 180px; font-size: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #25d366; }
+    .members { margin-top: 3px; color: #d8eee8; font-size: 12px; }
+    .header-right { position: relative; gap: 2px; }
+    .user-pill {
+      height: 30px;
+      min-height: 44px;
+      white-space: nowrap;
+      border: 1px solid rgba(255,255,255,.24);
+      border-radius: 16px;
+      padding: 0 9px;
+      color: white;
+      background: #128c7e;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .hero {
+      height: 178px;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #6cb9ec 0%, #b7e2f7 72%, #edf7fa 100%);
+      border-bottom: 1px solid #b9d9e6;
+    }
+    .hero-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .hero-title {
+      position: relative;
+      z-index: 2;
+      margin: 12px 0 0 22px;
+      color: #174b7e;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 43px;
+      line-height: .96;
+      letter-spacing: -2px;
+      text-shadow: 0 3px 0 white;
+      transform: rotate(-2deg);
+    }
+    .tour-pill {
+      position: absolute;
+      z-index: 3;
+      left: 168px;
+      bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      height: 33px;
+      padding: 0 13px;
+      border: 2px solid white;
+      border-radius: 18px;
+      background: #ffd44f;
+      color: #28364a;
+      font-size: 14px;
+      font-weight: 900;
+      transform: rotate(-1deg);
+      box-shadow: 0 3px 7px rgba(67,87,96,.14);
+    }
+    .tagline {
+      height: 38px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.95);
+      border-bottom: 1px solid #ccd7d1;
+      color: #174b7e;
+      font-size: 12.5px;
+      font-weight: 800;
+      font-style: italic;
+      text-align: center;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px 10px 7px;
+    }
+    .tab {
+      height: 70px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #c9d3cd;
+      border-radius: 12px;
+      color: #3f4c5d;
+      background: #e5ebe7;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .tab svg { width: 23px; height: 23px; margin-bottom: 4px; }
+    .tab.active { color: white; border-color: #087b46; background: #087b46; }
+    main { padding: 0 10px 24px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .card {
+      margin-bottom: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border-green);
+      border-radius: 15px;
+      background: #f7fbf8;
+      box-shadow: 0 3px 8px rgba(27, 94, 67, .10);
+    }
+    .card-header {
+      height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 15px;
+      border-bottom: 1px solid #dcece0;
+    }
+    .card-header-left { display: flex; align-items: center; gap: 9px; }
+    .plus {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: white;
+      background: #1c8b4a;
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .card-title { font-size: 19px; font-weight: 900; }
+    .handwritten { color: #0d7040; font-family: "Segoe Print", cursive; font-size: 14px; font-weight: 800; }
+    .expense-form { padding: 12px 14px 14px; }
+    .form-row {
+      min-height: 48px;
+      display: grid;
+      grid-template-columns: 122px 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+    .label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 800; }
+    .label-icon { width: 22px; color: #174b7e; text-align: center; font-size: 18px; }
+    .field {
+      width: 100%;
+      height: 44px;
+      border: 1px solid #cbd4ce;
+      border-radius: 10px;
+      padding: 0 12px;
+      outline: none;
+      background: white;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .field:focus { border-color: #159354; box-shadow: 0 0 0 3px rgba(21,147,84,.12); }
+    .payer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .payer {
+      height: 53px;
+      border: 1px solid #ccd5cf;
+      border-radius: 10px;
+      background: white;
+      color: #283241;
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1.08;
+    }
+    .payer.active { border: 2px solid #087b46; background: #087b46; color: white; }
+    .submit-btn {
+      width: 100%;
+      height: 52px;
+      margin-top: 2px;
+      border: 0;
+      border-radius: 12px;
+      color: white;
+      background: #078345;
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .summary-card { border: 0; border-radius: 13px; background: #eaf6ef; }
+    .summary-header {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 13px;
+      color: white;
+      background: linear-gradient(90deg, #163b69, #0b4b80);
+      border-radius: 12px 12px 0 0;
+    }
+    .summary-title { display: flex; align-items: center; gap: 9px; font-size: 23px; font-weight: 900; }
+    .summary-total { font-size: 16px; font-weight: 800; }
+    .summary-total strong { color: #ffd84d; font-size: 24px; }
+    .summary-grid {
+      height: 112px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      border: 1px solid #dfe8e2;
+      border-radius: 0 0 12px 12px;
+      background: white;
+    }
+    .member-summary {
+      height: 82px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-right: 1px solid #ccd4cf;
+      text-align: center;
+    }
+    .member-summary:last-child { border-right: 0; }
+    .face {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 3px;
+      border: 2px solid #80a8cf;
+      border-radius: 50%;
+      background: #d9edff;
+      font-size: 29px;
+    }
+    .face.gautam { border-color: #7ed08d; background: #d9f2c8; }
+    .face.santosh { border-color: #78a8d8; background: #dcedf7; }
+    .member-name { font-size: 14px; font-weight: 900; }
+    .member-amount { margin-top: 3px; font-size: 16px; font-weight: 900; }
+    .settlement-card {
+      overflow: hidden;
+      border: 0;
+      border-radius: 12px;
+      background: #f0eef1;
+    }
+    .settlement-header {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      color: white;
+      background: #6734a6;
+      font-size: 21px;
+      font-weight: 900;
+    }
+    .settlement-header svg { width: 42px; height: 42px; }
+    .settlement-body {
+      min-height: 88px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 18px;
+      background: #fff;
+    }
+    .cool-face {
+      width: 64px;
+      height: 64px;
+      flex: 0 0 64px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #ffd84d;
+      font-size: 48px;
+    }
+    .settlement-message { color: #4c8a32; font-size: 18px; font-weight: 900; line-height: 1.25; }
+    .settlement-message span { display: block; margin-top: 4px; color: #4d4f52; font-size: 13px; }
+    .settlement-list { width: 100%; margin-top: 8px; }
+    .settlement-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-top: 1px solid #edf1ef;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .settlement-row strong { color: #087b46; }
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 0 0 20px;
+    }
+    .action-btn {
+      min-height: 68px;
+      border: 1px solid #a9cbbb;
+      border-radius: 10px;
+      background: #eef6f1;
+      color: #1f6070;
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.05;
+    }
+    .action-btn:hover { background: #e1f1e8; }
+    .action-btn.orange { border-color: #e5ca86; background: #fff8e9; color: #253143; }
+    .action-btn.blue { border-color: #aebed1; background: #edf3f8; color: #204c78; }
+    .action-icon { display: block; margin-bottom: 3px; font-size: 22px; }
+    .menu-dropdown {
+      position: absolute;
+      z-index: 30;
+      right: 8px;
+      top: 54px;
+      width: 220px;
+      display: none;
+      border: 1px solid #d5dfda;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 8px 24px rgba(20,60,45,.22);
+      color: #263448;
+      overflow: hidden;
+    }
+    .menu-dropdown.open { display: block; }
+    .menu-dropdown button {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid #edf1ef;
+      padding: 12px;
+      background: white;
+      text-align: left;
+      font-weight: 800;
+    }
+    .menu-dropdown button:hover { background: #edf7ef; }
+    .identity-overlay {
+      position: fixed;
+      z-index: 80;
+      inset: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      padding-top: max(18px, env(safe-area-inset-top));
+      padding-right: max(18px, env(safe-area-inset-right));
+      padding-bottom: max(18px, env(safe-area-inset-bottom));
+      padding-left: max(18px, env(safe-area-inset-left));
+      background: rgba(15, 23, 42, .58);
+    }
+    .identity-overlay.open { display: flex; }
+    .identity-dialog {
+      width: 100%;
+      max-width: 440px;
+      max-height: 100%;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 22px;
+      padding: 24px 22px 20px;
+      background: white;
+      box-shadow: 0 18px 50px rgba(0,0,0,.24);
+    }
+    .identity-dialog h2 { margin: 0 0 12px; font-size: 24px; line-height: 1.2; }
+    .identity-dialog p { margin: 0 0 18px; color: #596474; font-size: 16px; line-height: 1.55; }
+    .identity-options { display: grid; gap: 10px; }
+    .identity-option {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 0 15px;
+      border: 1px solid #d5dce1;
+      border-radius: 16px;
+      color: #273244;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .identity-option.selected { border-color: #b8d8c6; background: #f7fbf8; }
+    .identity-option input {
+      width: 22px;
+      height: 22px;
+      margin: 0;
+      accent-color: #087b46;
+    }
+    .identity-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .identity-actions button {
+      min-width: 100px;
+      height: 46px;
+      border: 0;
+      border-radius: 15px;
+      padding: 0 18px;
+      font-size: 15px;
+      font-weight: 900;
+    }
+    .identity-cancel { background: #f1f3f6; color: #344054; }
+    .identity-confirm { background: #078345; color: white; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid #69b6ec;
+      outline-offset: 2px;
+    }
+    .toast {
+      position: fixed;
+      z-index: 100;
+      left: 50%;
+      bottom: 22px;
+      max-width: 440px;
+      transform: translate(-50%, 20px);
+      border-radius: 999px;
+      padding: 11px 18px;
+      background: #163b69;
+      color: white;
+      font-size: 13px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 420px) {
+      .hero { height: 168px; }
+      .hero-title { margin-left: 18px; font-size: 39px; }
+      .tour-pill { left: 150px; }
+      .group-title strong { max-width: 150px; font-size: 16px; }
+      .tab { font-size: 10.5px; }
+      .form-row { grid-template-columns: 108px 1fr; }
+      .summary-title { font-size: 19px; }
+      .summary-total strong { font-size: 20px; }
+    }
+    @media (max-width: 360px) {
+      .header { padding-right: 5px; padding-left: 5px; }
+      .header-left { gap: 4px; }
+      .back-btn, .menu-btn { width: 38px; flex-basis: 38px; }
+      .avatar { width: 38px; height: 38px; flex-basis: 38px; }
+      .group-title strong { max-width: 96px; font-size: 14px; }
+      .members { max-width: 96px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 10px; }
+      .user-pill { padding: 0 7px; font-size: 10px; }
+      .card-header { padding-right: 9px; padding-left: 9px; }
+      .card-title { font-size: 16px; }
+      .handwritten { font-size: 11px; }
+      .form-row { grid-template-columns: 94px 1fr; gap: 5px; }
+      .label { gap: 4px; font-size: 12px; }
+      .payer-grid { gap: 4px; }
+      .payer { font-size: 11px; }
+      .summary-header { padding-right: 8px; padding-left: 8px; }
+      .summary-title { gap: 5px; font-size: 16px; }
+      .summary-total { font-size: 12px; }
+      .summary-total strong { font-size: 17px; }
+      .member-name { font-size: 11px; }
+      .member-amount { font-size: 14px; }
+      .settlement-body { gap: 8px; padding-right: 10px; padding-left: 10px; }
+      .cool-face { width: 48px; height: 48px; flex-basis: 48px; font-size: 36px; }
+      .settlement-message { font-size: 15px; }
+      .settlement-row { gap: 5px; font-size: 11px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .identity-overlay { align-items: flex-start; }
+      .identity-dialog { margin: auto 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <button class="back-btn" type="button" aria-label="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18"/></svg>
+        </button>
+        <div class="avatar" aria-hidden="true">
+          <svg viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="32" fill="#88cbed"/>
+            <path d="M20 35 25 24h14l5 11Z" fill="#fff"/>
+            <rect x="17" y="35" width="30" height="7" fill="#eef2f3"/>
+            <rect x="10" y="38" width="44" height="14" rx="4" fill="#facc15" stroke="#a26c09"/>
+            <rect x="16" y="41" width="7" height="5" fill="#e0f2fe"/><rect x="26" y="41" width="7" height="5" fill="#e0f2fe"/><rect x="36" y="41" width="12" height="5" fill="#e0f2fe"/>
+            <circle cx="18" cy="52" r="4" fill="#263238"/><circle cx="46" cy="52" r="4" fill="#263238"/>
+          </svg>
+        </div>
+        <div>
+          <div class="group-title"><strong>Trip Planning Group</strong><span class="live-dot"></span></div>
+          <div class="members">Satish • Gautam • Santosh</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button id="activeUser" class="user-pill" type="button">● Satish</button>
+        <button id="menuButton" class="menu-btn" type="button" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+        </button>
+        <div id="menu" class="menu-dropdown">
+          <button type="button" data-menu="switch">👤 Switch Member</button>
+          <button type="button" data-menu="share">📲 Share on WhatsApp</button>
+          <button type="button" data-menu="download">📊 Download Report</button>
+          <button type="button" data-menu="settings">⚙️ Trip Settings</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <svg class="hero-art" viewBox="0 0 480 178" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="#fff" opacity=".7"><circle cx="55" cy="28" r="15"/><circle cx="73" cy="23" r="20"/><circle cx="91" cy="31" r="14"/><circle cx="395" cy="24" r="14"/><circle cx="414" cy="20" r="18"/><circle cx="435" cy="27" r="12"/></g>
+        <path d="M350 50q48-28 82-38" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <g transform="translate(427 8) rotate(-18)" fill="#fff"><path d="m0 7 17-4 6-3 2 1-5 5 7 1 3-2 2 1-4 4-9 1-7 7-2-1 5-7Z"/></g>
+        <g stroke="#668daf" fill="none" opacity=".7"><path d="M345 145l18-74 18 74M438 145l18-74 17 74"/><path d="m363 71q60 45 114 0"/><path d="M340 123h150" stroke-width="3"/><path d="M382 89v34M404 99v24M425 99v24M447 89v34"/></g>
+        <g transform="translate(205 42)" opacity=".9"><path d="M55 46c0-25 40-25 40 0Z" fill="#fff" stroke="#cbd5e1"/><rect x="72" y="13" width="6" height="13" fill="#e2e8f0"/><circle cx="75" cy="11" r="3" fill="#94a3b8"/><rect x="35" y="40" width="13" height="39" fill="#eef2f3"/><rect x="102" y="40" width="13" height="39" fill="#eef2f3"/><rect x="15" y="53" width="120" height="36" fill="#fff" stroke="#cbd5e1"/><rect x="52" y="46" width="46" height="43" fill="#f8fafc"/><path d="M67 89V68a8 8 0 0 1 16 0v21Z" fill="#94a3b8"/></g>
+        <g fill="#2e7d32" opacity=".85"><circle cx="18" cy="102" r="24"/><circle cx="43" cy="108" r="19"/><circle cx="68" cy="112" r="14"/><circle cx="462" cy="106" r="21"/></g>
+        <rect y="118" width="480" height="60" fill="#91a8aa" opacity=".5"/><line x1="0" y1="139" x2="480" y2="139" stroke="#fff" stroke-width="3" stroke-dasharray="16 12"/>
+        <g transform="translate(360 92)"><path d="M18 15 31 4h34l13 11 14 3c4 1 5 5 5 9v10H5V25c0-6 5-9 13-10Z" fill="#facc15" stroke="#8c6412"/><path d="m32 7h15v10H23Z" fill="#e0f2fe"/><path d="m51 7h14l10 10H51Z" fill="#e0f2fe"/><circle cx="24" cy="35" r="8" fill="#263238"/><circle cx="77" cy="35" r="8" fill="#263238"/><circle cx="24" cy="35" r="3" fill="#cbd5e1"/><circle cx="77" cy="35" r="3" fill="#cbd5e1"/></g>
+      </svg>
+      <h2 class="hero-title">Trip Expense<br/>Manager</h2>
+      <div class="tour-pill"><span>Kolkata Tour</span><span>✈️</span></div>
+    </section>
+    <div class="tagline">Plan Together... Travel Together... Pay Fairly... <span>😊</span></div>
+
+    <nav class="tabs">
+      <button class="tab active" type="button" data-view="add">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 7H3a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Zm-3 8a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3ZM19 4H5a1 1 0 0 0 0 2h14a1 1 0 0 0 0-2Z"/></svg>
+        Add Expense
+      </button>
+      <button class="tab" type="button" data-view="summary">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 19h3V10H4v9Zm6 0h3V5h-3v14Zm6 0h3v-7h-3v7Z"/></svg>
+        View Summary
+      </button>
+      <button class="tab" type="button" data-view="settlement">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a1 1 0 0 1 1 1v2h6a1 1 0 1 1 0 2h-1l2.5 6.2a3.5 3.5 0 1 1-6.7 0L16 8h-3v11h4a1 1 0 1 1 0 2H7a1 1 0 1 1 0-2h4V8H8l2.2 6.2a3.5 3.5 0 1 1-6.7 0L5.9 8H5a1 1 0 1 1 0-2h6V4a1 1 0 0 1 1-1Z"/></svg>
+        Settlement
+      </button>
+      <button class="tab" type="button" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.1 12.9c0-.3.1-.6.1-.9s0-.6-.1-.9l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.6-.9L14.8 3h-4l-.4 3.2c-.6.2-1.1.5-1.6.9l-2.4-1-2 3.4 2 1.6c0 .3-.1.6-.1.9s0 .6.1.9l-2 1.6 2 3.4 2.4-1c.5.4 1 .7 1.6.9l.4 3.2h4l.4-3.2c.6-.2 1.1-.5 1.6-.9l2.4 1 2-3.4-2.1-1.6ZM12.8 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8Z"/></svg>
+        Settings
+      </button>
+    </nav>
+
+    <main>
+      <div id="view-add" class="view active">
+        <section class="card">
+          <div class="card-header">
+            <div class="card-header-left"><span class="plus">+</span><span class="card-title">Add New Expense</span></div>
+            <div><span class="handwritten">Bill lagao, hisaab paao!</span> <span>😎</span></div>
+          </div>
+          <form id="expenseForm" class="expense-form">
+            <div class="form-row">
+              <label class="label" for="expenseDate"><span class="label-icon">📅</span>Date</label>
+              <input id="expenseDate" class="field" type="date" required />
+            </div>
+            <div class="form-row">
+              <label class="label" for="expenseDesc"><span class="label-icon">📝</span>Description</label>
+              <input id="expenseDesc" class="field" type="text" placeholder="Hotel Stay at Kolkata" required />
+            </div>
+            <div class="form-row">
+              <span class="label"><span class="label-icon">👤</span>Paid By</span>
+              <div class="payer-grid" id="payerGrid">
+                <button class="payer active" type="button" data-payer="Satish Kumar">Satish Kumar</button>
+                <button class="payer" type="button" data-payer="Gautam Kumar">Gautam Kumar</button>
+                <button class="payer" type="button" data-payer="Santosh Kumar">Santosh Kumar</button>
+              </div>
+            </div>
+            <div class="form-row">
+              <label class="label" for="expenseAmount"><span class="label-icon">₹</span>Amount (₹)</label>
+              <input id="expenseAmount" class="field" type="number" min="1" placeholder="2500" required />
+            </div>
+            <div class="form-row">
+              <label class="label" for="expenseCategory"><span class="label-icon">🏷️</span>Category</label>
+              <select id="expenseCategory" class="field">
+                <option>Hotel</option><option>Food</option><option>Travel</option><option>Shopping</option><option>Other</option>
+              </select>
+            </div>
+            <button class="submit-btn" type="submit">✓ &nbsp; Submit Entry</button>
+          </form>
+        </section>
+
+        <section class="card summary-card">
+          <div class="summary-header">
+            <div class="summary-title"><span>▮▮</span><span>Trip Summary</span></div>
+            <div class="summary-total">Total Expense: <strong id="totalExpense">₹12,300</strong></div>
+          </div>
+          <div class="summary-grid" id="summaryGrid"></div>
+        </section>
+
+        <section class="settlement-card">
+          <div class="settlement-header">
+            <svg viewBox="0 0 64 64" fill="none" stroke="white" stroke-width="3"><path d="M5 40c8-8 16-8 24 0l13-13"/><path d="M42 27h-8v8M59 24c-8-8-16-8-24 0L22 37"/><path d="M22 37h8v-8"/><path d="M18 49c-5-5-9-7-14-8M46 49c5-5 9-7 14-8"/></svg>
+            <span>Payment Settlement</span>
+          </div>
+          <div class="settlement-body">
+            <div class="cool-face">😎</div>
+            <div class="settlement-message" id="settlementMessage">Calculating settlement...<span id="settlementText"></span><div id="settlementList" class="settlement-list"></div></div>
+          </div>
+        </section>
+
+        <div class="actions">
+          <button class="action-btn" type="button" data-action="view"><span class="action-icon">📋</span>View All<br/>Expenses</button>
+          <button class="action-btn orange" type="button" data-action="download"><span class="action-icon">⬇️</span>Download<br/>Report</button>
+          <button class="action-btn blue" type="button" data-action="reset"><span class="action-icon">↻</span>Reset Trip</button>
+        </div>
+      </div>
+
+      <div id="view-summary" class="view">
+        <section class="card summary-card">
+          <div class="summary-header"><div class="summary-title">▮▮ <span>Trip Summary</span></div><div class="summary-total">Total Expense: <strong id="summaryTotal">₹12,300</strong></div></div>
+          <div class="summary-grid" id="summaryGridPage"></div>
+        </section>
+      </div>
+      <div id="view-settlement" class="view">
+        <section class="settlement-card">
+          <div class="settlement-header">🤝 <span>Payment Settlement</span></div>
+          <div class="settlement-body"><div class="cool-face">😎</div><div class="settlement-message" id="settlementMessagePage">Calculating settlement...<span id="settlementTextPage"></span><div id="settlementListPage" class="settlement-list"></div></div></div>
+        </section>
+      </div>
+      <div id="view-settings" class="view">
+        <section class="card" style="padding:18px"><h2>Trip Settings</h2><label>Trip name</label><input id="tripNameField" class="field" value="Kolkata Tour" /><button id="saveSettings" class="submit-btn" style="margin-top:14px" type="button">Save Settings</button></section>
+      </div>
+    </main>
+  </div>
+  <div id="identityOverlay" class="identity-overlay">
+    <section class="identity-dialog" role="dialog" aria-modal="true" aria-labelledby="identityTitle" aria-describedby="identityDescription">
+      <h2 id="identityTitle">👤 Select Your Identity</h2>
+      <p id="identityDescription">Choose your name so every expense you enter tracks your member identity:</p>
+      <div id="identityOptions" class="identity-options"></div>
+      <div class="identity-actions">
+        <button id="cancelIdentity" class="identity-cancel" type="button">Cancel</button>
+        <button id="confirmIdentity" class="identity-confirm" type="button">Confirm</button>
+      </div>
+    </section>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const members = ["Satish Kumar", "Gautam Kumar", "Santosh Kumar"];
+    let savedMember = null;
+    try {
+      savedMember = localStorage.getItem("trip-expense-member");
+    } catch (error) {
+      console.warn("Could not read the saved member identity.", error);
+    }
+    let activeMember = members.includes(savedMember) ? savedMember : members[0];
+    let identityDraft = activeMember;
+    let expenses = [
+      { payer: "Satish Kumar", amount: 4200 },
+      { payer: "Gautam Kumar", amount: 4050 },
+      { payer: "Santosh Kumar", amount: 4050 }
+    ];
+
+    const dateInput = document.getElementById("expenseDate");
+    function localDateValue(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+    dateInput.value = localDateValue(new Date());
+    document.getElementById("identityOptions").innerHTML = members.map(member =>
+      `<label class="identity-option${member === activeMember ? " selected" : ""}"><input type="radio" name="identity" value="${member}" ${member === activeMember ? "checked" : ""}><span>${member}</span></label>`
+    ).join("");
+
+    function fmt(value) {
+      return "₹" + Number(value).toLocaleString("en-IN");
+    }
+
+    function getTotals() {
+      const totals = {};
+      members.forEach(member => { totals[member] = 0; });
+      expenses.forEach(expense => totals[expense.payer] += Number(expense.amount));
+      return totals;
+    }
+
+    function renderSummary() {
+      const totals = getTotals();
+      const total = Object.values(totals).reduce((sum, value) => sum + value, 0);
+      document.getElementById("totalExpense").textContent = fmt(total);
+      document.getElementById("summaryTotal").textContent = fmt(total);
+      const html = members.map((member, index) => {
+        const faceClass = index === 1 ? "gautam" : index === 2 ? "santosh" : "";
+        const face = index === 0 ? "😎" : index === 1 ? "🥸" : "🤓";
+        return `<div class="member-summary"><div class="face ${faceClass}">${face}</div><div class="member-name">${member}</div><div class="member-amount">${fmt(totals[member])}</div></div>`;
+      }).join("");
+      document.getElementById("summaryGrid").innerHTML = html;
+      document.getElementById("summaryGridPage").innerHTML = html;
+      renderSettlement(totals, total);
+    }
+
+    function calculateSettlements(totals, total) {
+      if (total <= 0) return [];
+      const share = total / members.length;
+      const balances = members.map(member => ({
+        member,
+        balance: totals[member] - share
+      }));
+      const debtors = balances.filter(item => item.balance < -0.01).map(item => ({ ...item, balance: -item.balance }));
+      const creditors = balances.filter(item => item.balance > 0.01);
+      const settlements = [];
+
+      let debtorIndex = 0;
+      let creditorIndex = 0;
+      while (debtorIndex < debtors.length && creditorIndex < creditors.length) {
+        const amount = Math.min(debtors[debtorIndex].balance, creditors[creditorIndex].balance);
+        settlements.push({
+          from: debtors[debtorIndex].member,
+          to: creditors[creditorIndex].member,
+          amount: Math.round(amount)
+        });
+        debtors[debtorIndex].balance -= amount;
+        creditors[creditorIndex].balance -= amount;
+        if (debtors[debtorIndex].balance < 0.01) debtorIndex++;
+        if (creditors[creditorIndex].balance < 0.01) creditorIndex++;
+      }
+      return settlements;
+    }
+
+    function renderSettlement(totals, total) {
+      const settlements = calculateSettlements(totals, total);
+      const listHtml = settlements.length
+        ? settlements.map(item => `<div class="settlement-row"><span>${item.from}</span><span>pays <strong>${item.to}</strong></span><strong>${fmt(item.amount)}</strong></div>`).join("")
+        : `<div class="settlement-row"><span>No outstanding payments</span><strong>₹0</strong></div>`;
+
+      const messageHtml = settlements.length
+        ? `Payment pending${settlements.length === 1 ? "" : " — " + settlements.length + " transfers"}`
+        : "All are settled! ✅";
+      const detailHtml = settlements.length
+        ? "Each person shares the total equally."
+        : "No one owes any money.";
+
+      document.getElementById("settlementMessage").innerHTML = `${messageHtml}<span>${detailHtml}</span><div id="settlementListInline" class="settlement-list"></div>`;
+      document.getElementById("settlementListInline").innerHTML = listHtml;
+      document.getElementById("settlementMessagePage").innerHTML = `${messageHtml}<span>${detailHtml}</span><div id="settlementListPageInline" class="settlement-list"></div>`;
+      document.getElementById("settlementListPageInline").innerHTML = listHtml;
+    }
+
+    document.querySelectorAll(".payer").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".payer").forEach(item => item.classList.remove("active"));
+        button.classList.add("active");
+      });
+    });
+
+    document.getElementById("expenseForm").addEventListener("submit", event => {
+      event.preventDefault();
+      const amount = Number(document.getElementById("expenseAmount").value);
+      const description = document.getElementById("expenseDesc").value.trim();
+      if (!amount || amount <= 0 || !description) return;
+      const payer = document.querySelector(".payer.active").dataset.payer;
+      const existing = expenses.find(expense => expense.payer === payer);
+      if (existing) existing.amount += amount;
+      else expenses.push({ payer, amount });
+      renderSummary();
+      event.target.reset();
+      dateInput.value = localDateValue(new Date());
+      showToast(`${description} added for ${payer}`);
+    });
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(item => item.classList.remove("active"));
+        tab.classList.add("active");
+        document.querySelectorAll(".view").forEach(view => view.classList.remove("active"));
+        document.getElementById(`view-${tab.dataset.view}`).classList.add("active");
+      });
+    });
+
+    const menu = document.getElementById("menu");
+    document.getElementById("menuButton").addEventListener("click", event => {
+      event.stopPropagation();
+      menu.classList.toggle("open");
+    });
+    document.addEventListener("click", () => menu.classList.remove("open"));
+    menu.addEventListener("click", event => event.stopPropagation());
+
+    document.querySelectorAll("[data-menu]").forEach(button => button.addEventListener("click", () => {
+      menu.classList.remove("open");
+      if (button.dataset.menu === "switch") openIdentityPicker();
+      if (button.dataset.menu === "download") downloadReport();
+      if (button.dataset.menu === "share") shareWhatsApp();
+      if (button.dataset.menu === "settings") activateView("settings");
+    }));
+
+    document.querySelectorAll("[data-action]").forEach(button => button.addEventListener("click", () => {
+      if (button.dataset.action === "reset") {
+        expenses = members.map(member => ({ payer: member, amount: 0 }));
+        renderSummary();
+        showToast("Trip reset");
+      }
+      if (button.dataset.action === "download") downloadReport();
+      if (button.dataset.action === "view") activateView("summary");
+    }));
+
+    document.getElementById("activeUser").addEventListener("click", openIdentityPicker);
+
+    function openIdentityPicker() {
+      identityDraft = activeMember;
+      document.querySelectorAll('input[name="identity"]').forEach(input => {
+        input.checked = input.value === identityDraft;
+        input.parentElement.classList.toggle("selected", input.checked);
+      });
+      document.getElementById("identityOverlay").classList.add("open");
+      document.getElementById("confirmIdentity").focus();
+    }
+
+    function closeIdentityPicker() {
+      document.getElementById("identityOverlay").classList.remove("open");
+    }
+
+    document.querySelectorAll('input[name="identity"]').forEach(input => {
+      input.addEventListener("change", () => {
+        identityDraft = input.value;
+        document.querySelectorAll('input[name="identity"]').forEach(option => {
+          option.parentElement.classList.toggle("selected", option.checked);
+        });
+      });
+    });
+
+    document.getElementById("cancelIdentity").addEventListener("click", closeIdentityPicker);
+    document.getElementById("confirmIdentity").addEventListener("click", () => {
+      activeMember = identityDraft;
+      try {
+        localStorage.setItem("trip-expense-member", activeMember);
+      } catch (error) {
+        console.warn("Could not save the selected member identity.", error);
+      }
+      document.getElementById("activeUser").textContent = "● " + activeMember.split(" ")[0];
+      document.querySelectorAll(".payer").forEach(button => button.classList.toggle("active", button.dataset.payer === activeMember));
+      closeIdentityPicker();
+      showToast(`Identity set to ${activeMember}`);
+    });
+
+    document.getElementById("identityOverlay").addEventListener("click", event => {
+      if (event.target.id === "identityOverlay") closeIdentityPicker();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeIdentityPicker();
+    });
+
+    function activateView(name) {
+      document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab.dataset.view === name));
+      document.querySelectorAll(".view").forEach(view => view.classList.remove("active"));
+      document.getElementById(`view-${name}`).classList.add("active");
+    }
+
+    function downloadReport() {
+      const totals = getTotals();
+      const rows = [["Member", "Paid Total"], ...members.map(member => [member, totals[member]])];
+      const csv = rows.map(row => row.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "trip-expense-report.csv";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+      showToast("Report downloaded");
+    }
+
+    function shareWhatsApp() {
+      const totals = getTotals();
+      const total = Object.values(totals).reduce((sum, value) => sum + value, 0);
+      const text = `Kolkata Tour Expense - Total ${fmt(total)}\n${members.map(member => `${member}: ${fmt(totals[member])}`).join("\n")}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    document.getElementById("saveSettings").addEventListener("click", () => {
+      const name = document.getElementById("tripNameField").value.trim();
+      if (name) document.querySelector(".tour-pill span").textContent = name;
+      showToast("Settings saved");
+    });
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast.timer);
+      showToast.timer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    document.getElementById("activeUser").textContent = "● " + activeMember.split(" ")[0];
+    document.querySelectorAll(".payer").forEach(button => button.classList.toggle("active", button.dataset.payer === activeMember));
+    renderSummary();
+    if (!savedMember || !members.includes(savedMember)) openIdentityPicker();
+  </script>
+</body>
+</html>
